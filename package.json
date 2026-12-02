@@ -1,0 +1,15 @@
+{
+  "name": "midi-chords-android",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Midi Chords Android app",
+  "author": "Mohammad Parsa Rahnama Moghaddam",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
