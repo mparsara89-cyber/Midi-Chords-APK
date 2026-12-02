@@ -33,6 +33,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Baloo Bhaijaan
 .copyright{margin-top:auto;text-align:center;padding:15px 20px 0;border-top:1px solid var(--line);color:var(--muted,#aaa);font-size:13px;line-height:2;width:100%;max-width:900px;align-self:center;box-sizing:border-box}
 .copyright p{margin:5px 0}
 .copyright-en{font-size:12px;opacity:.75}
+#scaleSel{padding:6px 8px;border-radius:10px;font-size:12px;width:auto;min-width:0;max-width:140px}
 .layout{margin-bottom:30px}
 html{overflow-x:hidden;-webkit-text-size-adjust:100%}
 body{max-width:100%}
@@ -58,7 +59,10 @@ body.mobile.playing .eq i{animation-name:eqm;will-change:transform}
 .mobile .cell.active::after{box-shadow:none}
 .mobile #ovHead{box-shadow:none}
 .mobile .key{transition:none}
-.mobile button,.mobile .toggle,.mobile .cell{transition-duration:.08s}
+.mobile .bar,.mobile .panel,.mobile header,.mobile .cchip,.mobile .nchip,.mobile .dock{animation:none}
+.mobile .bar,.mobile .cell,.mobile .key,.mobile button,.mobile .toggle,.mobile .hero-box,.mobile .dots i,.mobile input,.mobile select,.mobile .swatch,.mobile .filebox,.mobile .ovwrap{transition:none}
+.mobile .cell.active::after{display:none}
+.mobile .cell.active{background:linear-gradient(90deg,transparent calc(var(--p,0%) - 2px),#fff calc(var(--p,0%) - 2px),#fff var(--p,0%),transparent var(--p,0%)),linear-gradient(90deg,var(--cs,var(--accent-soft)) var(--p,0%),var(--panel3) var(--p,0%))}
 
 /* پس‌زمینهٔ متحرک */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,var(--bg2) 0%,var(--bg) 65%)}
@@ -252,6 +256,12 @@ body.drag .filebox{border-color:var(--accent);box-shadow:0 0 20px var(--accent-s
   </div>
  </div>
  <div class="row">
+  <select id="scaleSel" title="اندازه نمایش" aria-label="اندازه نمایش">
+   <option value="auto">اندازه: خودکار</option>
+   <option value="60">60%</option><option value="70">70%</option><option value="80">80%</option>
+   <option value="90">90%</option><option value="100">100%</option><option value="110">110%</option>
+   <option value="125">125%</option><option value="150">150%</option>
+  </select>
   <button id="modeBtn" class="icon-btn" title="تم روشن/تیره">🌙</button>
   <button id="reset">بازنشانی</button>
  </div>
@@ -1209,8 +1219,12 @@ function setOv(f){
  $("ovHead").style.transform="translate3d("+(f*w).toFixed(1)+"px,0,0)";
  $("ovPlayed").style.transform="scaleX("+f.toFixed(4)+")";
 }
+function audioLat(){
+ if(!S.ctx||!S.playing||S.audioActive)return 0;
+ return clamp((S.ctx.outputLatency||0)+(S.ctx.baseLatency||0),0,.4);
+}
 function update(){
- const t=clamp(position(),0,S.duration||0);
+ const t=clamp(position()-audioLat(),0,S.duration||0);
  const tt=timeText(t);if(tt!==S.tTxt){S.tTxt=tt;$("curTime").textContent=tt;}
  const sv=S.duration?Math.round(1000*t/S.duration):0;
  if(sv!==S.seekV){S.seekV=sv;const seek=$("seek");seek.value=sv;fillRange(seek);}
@@ -1218,8 +1232,7 @@ function update(){
  const i=cellAt(t);
  if(i!==S.activeCell)setActive(i);
  const c=S.tcells[i];
- const nowp=performance.now();
- if(c&&c.el&&c.e>c.s&&(!isMobile||nowp-(S.pT||0)>90)){S.pT=nowp;c.el.style.setProperty("--p",(clamp((t-c.s)/(c.e-c.s),0,1)*100).toFixed(1)+"%");}
+ if(c&&c.el&&c.e>c.s)c.el.style.setProperty("--p",(clamp((t-c.s)/(c.e-c.s),0,1)*100).toFixed(1)+"%");
  const bi=lastLE(S.beats,"sec",t+.0005);
  if(bi!==S.lastBeat){
   S.lastBeat=bi;
@@ -1241,7 +1254,6 @@ function update(){
 }
 function frame(){
  if(!S.playing)return;
- if(isMobile){const nf=performance.now();if(nf-(S.fT||0)<30){S.raf=requestAnimationFrame(frame);return;}S.fT=nf;}
  update();
  if(position()>=S.duration-.02){
   if($("loop").checked){seekTo(0,true);return;}
@@ -1253,7 +1265,7 @@ function frame(){
 /* ====================== صدای پیانو (سینتز بدون نمونه) ====================== */
 async function audioInit(){
  if(!S.ctx){
-  S.ctx=new(window.AudioContext||window.webkitAudioContext)(isMobile?{latencyHint:"playback"}:undefined);
+  S.ctx=new(window.AudioContext||window.webkitAudioContext)();
   S.master=S.ctx.createGain();
   const comp=S.ctx.createDynamicsCompressor();
   S.master.connect(comp);comp.connect(S.ctx.destination);
@@ -1670,8 +1682,40 @@ window.addEventListener("beforeunload",()=>{
  if(S.ctx)S.ctx.close();
 });
 
+/* ====================== اندازهٔ نمایش ====================== */
+// ویندوز: zoom واقعی Electron (چیدمان دسکتاپ حفظ می‌شود)  |  گوشی: CSS zoom
+const desk=window.midiDesktop||null;
+const DESIGN_W=1280,AUTO_MIN=.6;
+const SCALES=["auto","60","70","80","90","100","110","125","150"];
+let scalePref="auto";
+try{const v=localStorage.getItem("mc_scale");if(SCALES.includes(v))scalePref=v;}catch(e){}
+function realWidth(){return desk?window.innerWidth*desk.getZoom():window.innerWidth;}
+function wantZoom(){
+ if(scalePref!=="auto")return Number(scalePref)/100;
+ if(!desk)return 1;                                   // گوشی: خودکار = ۱۰۰٪
+ return clamp(realWidth()/DESIGN_W,AUTO_MIN,1);       // ویندوز: با کوچک شدن پنجره، کل صفحه کوچک می‌شود
+}
+function applyScale(){
+ const z=wantZoom();
+ if(desk){if(Math.abs(desk.getZoom()-z)>.002)desk.setZoom(z);}
+ else{
+  document.body.style.zoom=z===1?"":String(z);
+  const app=document.querySelector(".app");
+  if(app)app.style.minHeight=Math.max(300,window.innerHeight/z-168)+"px";
+ }
+ requestAnimationFrame(()=>{fitCols();drawOverview();});
+}
+$("scaleSel").value=scalePref;
+$("scaleSel").onchange=e=>{
+ scalePref=e.target.value;
+ try{localStorage.setItem("mc_scale",scalePref);}catch(err){}
+ applyScale();
+};
+window.addEventListener("resize",()=>{if(scalePref==="auto"||!desk)applyScale();});
+
 buildKeys();
 drawOverview();
+applyScale();
 </script>
 </body>
 </html>
