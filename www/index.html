@@ -38,6 +38,27 @@ html{overflow-x:hidden;-webkit-text-size-adjust:100%}
 body{max-width:100%}
 main,aside,.panel,.layout>*{min-width:0}
 #overview{display:block;max-width:100%}
+/* ===== حالت سبک برای گوشی: بدون افکت‌های سنگین ===== */
+html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mobile .bg i{animation:none;filter:none;will-change:auto;transition:none;-webkit-mask-image:radial-gradient(circle,#000 0,transparent 68%);mask-image:radial-gradient(circle,#000 0,transparent 68%)}
+.mobile h1{animation:none;background-size:100% 100%}
+.mobile .notewm{animation:none}
+.mobile .panel{contain:layout style}
+.mobile .hero-box{contain:layout style paint}
+.mobile .dock{contain:layout style;box-shadow:none}
+body.mobile .eq i{height:100%;transform-origin:50% 100%;box-shadow:none;transform:scaleY(.35)}
+body.mobile .eq i:nth-child(2){transform:scaleY(.75)}
+body.mobile .eq i:nth-child(3){transform:scaleY(.5)}
+body.mobile .eq i:nth-child(4){transform:scaleY(.9)}
+body.mobile .eq i:nth-child(5){transform:scaleY(.4)}
+body.mobile.playing .eq i{animation-name:eqm;will-change:transform}
+@keyframes eqm{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+.mobile .cell.active{transform:none}
+.mobile .cell.active.hit{animation:none}
+.mobile .cell.active::after{box-shadow:none}
+.mobile #ovHead{box-shadow:none}
+.mobile .key{transition:none}
+.mobile button,.mobile .toggle,.mobile .cell{transition-duration:.08s}
 
 /* پس‌زمینهٔ متحرک */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,var(--bg2) 0%,var(--bg) 65%)}
@@ -172,8 +193,8 @@ body.drag .filebox{border-color:var(--accent);box-shadow:0 0 20px var(--accent-s
 .ovwrap{position:relative;direction:ltr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);cursor:pointer;transition:border-color .25s}
 .ovwrap:hover{border-color:var(--accent)}
 #overview{display:block}
-#ovPlayed{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,transparent,var(--accent-soft));pointer-events:none}
-#ovHead{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #fff;pointer-events:none}
+#ovPlayed{position:absolute;top:0;bottom:0;left:0;width:100%;transform:scaleX(0);transform-origin:0 50%;will-change:transform;background:linear-gradient(90deg,transparent,var(--accent-soft));pointer-events:none}
+#ovHead{position:absolute;top:0;bottom:0;left:0;width:2px;transform:translate3d(0,0,0);will-change:transform;background:#fff;box-shadow:0 0 8px #fff;pointer-events:none}
 
 .cchip{display:inline-flex;gap:6px;align-items:baseline;background:var(--panel3);border:1px solid var(--line);border-radius:10px;padding:6px 12px;direction:ltr;animation:rise .3s var(--ease) both;transition:transform .16s var(--ease)}
 .cchip:hover{transform:translateY(-2px)}
@@ -279,12 +300,6 @@ body.drag .filebox{border-color:var(--accent);box-shadow:0 0 20px var(--accent-s
   <div class="ovwrap" id="ovwrap"><canvas id="overview"></canvas><div id="ovPlayed"></div><div id="ovHead"></div></div>
  </section>
 
- <section class="panel">
-  <h2>آکوردهای به‌کاررفته</h2>
-  <div id="chips" class="chips" style="direction:ltr"></div>
- </section>
-
- <section class="panel"> <h2>اطلاعات فنی</h2> <div id="tech">منتظر ورود فایل</div> </section>
 
 </main>
 
@@ -344,6 +359,13 @@ body.drag .filebox{border-color:var(--accent);box-shadow:0 0 20px var(--accent-s
   <div id="tracks" class="tracks help">—</div>
   <p class="help" style="margin-top:8px">برای نتیجهٔ بهتر، ترک ملودی تکی را خاموش کن. کانال درامز (کانال ۱۰) همیشه نادیده گرفته می‌شود.</p>
  </section>
+
+ <section class="panel">
+  <h2>آکوردهای به‌کاررفته</h2>
+  <div id="chips" class="chips" style="direction:ltr"></div>
+ </section>
+
+ <section class="panel"> <h2>اطلاعات فنی</h2> <div id="tech">منتظر ورود فایل</div> </section>
 
  <section class="panel">
   <h2>صدا</h2>
@@ -458,7 +480,11 @@ function hexRgba(h,a){
  const n=parseInt(h.slice(1),16);
  return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")";
 }
-function retrigger(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
+function retrigger(el,cls){
+ el.classList.remove(cls);
+ if(isMobile){requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add(cls)));return;}
+ void el.offsetWidth;el.classList.add(cls);
+}
 function fillRange(r){
  const mn=Number(r.min)||0,mx=Number(r.max)||100;
  r.style.setProperty("--pct",((Number(r.value)-mn)/(mx-mn)*100)+"%");
@@ -998,7 +1024,7 @@ function drawChips(){
 
 function drawOverview(){
  const cv=$("overview"),w=cv.parentElement.clientWidth||600,h=112,dpr=Math.min(2,window.devicePixelRatio||1);
- cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width="100%";cv.style.height=h+"px";
+ S.ovW=w;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width="100%";cv.style.height=h+"px";
  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  if(!S.notes.length)return;
  const mt=S.maxTick,ch=14,area=h-ch-6;
@@ -1178,17 +1204,22 @@ function setActive(i){
  }
  $("nextName").textContent=next?next.name:"—";
 }
+function setOv(f){
+ const w=S.ovW||$("ovwrap").clientWidth||0;
+ $("ovHead").style.transform="translate3d("+(f*w).toFixed(1)+"px,0,0)";
+ $("ovPlayed").style.transform="scaleX("+f.toFixed(4)+")";
+}
 function update(){
  const t=clamp(position(),0,S.duration||0);
- $("curTime").textContent=timeText(t);
- const seek=$("seek");
- seek.value=S.duration?1000*t/S.duration:0;fillRange(seek);
- const tick=clamp(secToTick(t),0,S.maxTick),pct=(tick/S.maxTick*100)+"%";
- $("ovHead").style.left=pct;$("ovPlayed").style.width=pct;
+ const tt=timeText(t);if(tt!==S.tTxt){S.tTxt=tt;$("curTime").textContent=tt;}
+ const sv=S.duration?Math.round(1000*t/S.duration):0;
+ if(sv!==S.seekV){S.seekV=sv;const seek=$("seek");seek.value=sv;fillRange(seek);}
+ const tick=clamp(secToTick(t),0,S.maxTick);setOv(tick/S.maxTick);
  const i=cellAt(t);
  if(i!==S.activeCell)setActive(i);
  const c=S.tcells[i];
- if(c&&c.el&&c.e>c.s)c.el.style.setProperty("--p",(clamp((t-c.s)/(c.e-c.s),0,1)*100).toFixed(1)+"%");
+ const nowp=performance.now();
+ if(c&&c.el&&c.e>c.s&&(!isMobile||nowp-(S.pT||0)>90)){S.pT=nowp;c.el.style.setProperty("--p",(clamp((t-c.s)/(c.e-c.s),0,1)*100).toFixed(1)+"%");}
  const bi=lastLE(S.beats,"sec",t+.0005);
  if(bi!==S.lastBeat){
   S.lastBeat=bi;
@@ -1197,14 +1228,20 @@ function update(){
    setDots(b.pos);
    if(S.playing){
     const hb=$("heroCur");
-    hb.classList.remove("beat","down");void hb.offsetWidth;
-    hb.classList.add("beat");if(b.accent)hb.classList.add("down");
+    if(isMobile){
+     hb.classList.add("beat");hb.classList.toggle("down",!!b.accent);
+     clearTimeout(S.bT);S.bT=setTimeout(()=>hb.classList.remove("beat","down"),110);
+    }else{
+     hb.classList.remove("beat","down");void hb.offsetWidth;
+     hb.classList.add("beat");if(b.accent)hb.classList.add("down");
+    }
    }
   }else setDots(-1);
  }
 }
 function frame(){
  if(!S.playing)return;
+ if(isMobile){const nf=performance.now();if(nf-(S.fT||0)<30){S.raf=requestAnimationFrame(frame);return;}S.fT=nf;}
  update();
  if(position()>=S.duration-.02){
   if($("loop").checked){seekTo(0,true);return;}
@@ -1216,7 +1253,7 @@ function frame(){
 /* ====================== صدای پیانو (سینتز بدون نمونه) ====================== */
 async function audioInit(){
  if(!S.ctx){
-  S.ctx=new(window.AudioContext||window.webkitAudioContext)();
+  S.ctx=new(window.AudioContext||window.webkitAudioContext)(isMobile?{latencyHint:"playback"}:undefined);
   S.master=S.ctx.createGain();
   const comp=S.ctx.createDynamicsCompressor();
   S.master.connect(comp);comp.connect(S.ctx.destination);
@@ -1231,8 +1268,33 @@ async function audioInit(){
  if(S.ctx.state==="suspended")await S.ctx.resume();
 }
 const PARTIALS=[{r:1,a:1},{r:2.001,a:.5},{r:3.005,a:.28},{r:4.02,a:.15},{r:5.04,a:.08},{r:6.08,a:.045}];
+const WAVES={};
+function getWave(ctx,n){
+ if(WAVES[n]&&WAVES[n].c===ctx)return WAVES[n].w;
+ const real=new Float32Array(n+1),imag=new Float32Array(n+1);
+ for(let i=0;i<n;i++)imag[i+1]=PARTIALS[i].a;
+ const w=ctx.createPeriodicWave(real,imag);WAVES[n]={c:ctx,w};return w;
+}
+// نسخهٔ سبک برای گوشی: یک اسیلاتور + یک گین به‌جای ~۲۰ نود برای هر نت
+function pianoVoiceLite(midi,when,dur,vel){
+ const ctx=S.ctx,freq=440*Math.pow(2,(midi-69)/12),velN=clamp(vel,.08,1);
+ const peak=velN*.2,decayTau=clamp(1.15-(midi-40)/95,.22,1.25),relStart=when+Math.max(.1,dur);
+ const amp=peak*1.7*(.55+.45*velN);
+ const o=ctx.createOscillator(),g=ctx.createGain();
+ o.setPeriodicWave(getWave(ctx,midi>76?3:6));o.frequency.value=freq;
+ g.gain.setValueAtTime(0,when);
+ g.gain.linearRampToValueAtTime(amp,when+.006);
+ g.gain.setTargetAtTime(amp*.32,when+.006,decayTau*.45);
+ g.gain.setTargetAtTime(0,relStart,.1+decayTau*.12);
+ o.connect(g);g.connect(S.bus);
+ o.start(when);o.stop(relStart+1.1);
+ const entry={nodes:[o],gains:[g],vg:g};
+ S.voices.add(entry);
+ return entry;
+}
 function pianoVoice(midi,when,dur,vel){
  if(!S.ctx)return null;
+ if(isMobile)return pianoVoiceLite(midi,when,dur,vel);
  const ctx=S.ctx,freq=440*Math.pow(2,(midi-69)/12),velN=clamp(vel,.08,1);
  const peak=velN*.2,decayTau=clamp(1.15-(midi-40)/95,.22,1.25),relStart=when+Math.max(.1,dur);
  const nodes=[],gains=[];
@@ -1270,7 +1332,7 @@ function stealVoice(entry,fast){
  entry.nodes.forEach(n=>{try{n.stop(now+(fast?.06:.15));}catch(e){}});
  setTimeout(()=>{try{entry.vg.disconnect();}catch(e){}S.voices.delete(entry);},300);
 }
-const NOTE_CAP=isMobile?7:16;
+const NOTE_CAP=isMobile?10:16;
 function registerNote(entry){
  if(!entry)return;
  S.activeNotes.push(entry);
@@ -1368,7 +1430,7 @@ async function play(){
  resetPointers(S.offset);
  soundHeld(S.offset);
  $("play").textContent="❚❚ مکث";document.body.classList.add("playing");
- clearInterval(S.timer);S.timer=setInterval(schedule,25);
+ clearInterval(S.timer);S.timer=setInterval(schedule,isMobile?40:25);
  schedule();
  cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(frame);
  try{if(navigator.wakeLock)S.wl=await navigator.wakeLock.request("screen");}catch(e){}
@@ -1548,8 +1610,9 @@ $("audioOffset").onchange=()=>{if(S.playing){keepPlayback(()=>{});}else seekTo(S
 $("vol").oninput=e=>{if(S.master)S.master.gain.value=Number(e.target.value)/100;};
 $("metVol").oninput=e=>{if(S.metBus)S.metBus.gain.value=Number(e.target.value)/100;};
 $("audioVol").oninput=e=>{$("audio").volume=Number(e.target.value)/100;};
-["sndMidi","sndChord","metro"].forEach(id=>{
- $(id).onchange=()=>{if(S.playing)keepPlayback(()=>{});};
+// تغییر این گزینه‌ها نیازی به توقف/شروع دوبارهٔ پخش ندارد؛ schedule() هر بار مقدارشان را می‌خواند
+["sndMidi","sndChord"].forEach(id=>{
+ $(id).onchange=()=>{if(S.playing){killVoices();soundHeld(position());}};
 });
 document.querySelectorAll('input[type=range]').forEach(r=>{
  r.addEventListener("input",()=>fillRange(r));fillRange(r);
@@ -1569,7 +1632,7 @@ $("reset").onclick=()=>{
  $("curName").textContent="—";$("dockChord").textContent="—";$("nextName").textContent="—";$("curNotes").innerHTML="";
  setKeys(null);$("guitarWrap").innerHTML="";
  $("curTime").textContent="00:00.0";$("totTime").textContent="00:00.0";$("seek").value=0;fillRange($("seek"));
- $("ovHead").style.left="0%";$("ovPlayed").style.width="0%";
+ setOv(0);S.seekV=-1;S.tTxt="";
  $("trVal").value="0";$("pickup").value=0;$("origBpm").textContent="";$("tempo").value=120;
  $("tech").textContent="منتظر ورود فایل";
  drawOverview();
