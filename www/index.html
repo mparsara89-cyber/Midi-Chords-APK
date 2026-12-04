@@ -33,6 +33,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Baloo Bhaijaan
 .copyright{margin-top:auto;text-align:center;padding:15px 20px 0;border-top:1px solid var(--line);color:var(--muted,#aaa);font-size:13px;line-height:2;width:100%;max-width:900px;align-self:center;box-sizing:border-box}
 .copyright p{margin:5px 0}
 .copyright-en{font-size:12px;opacity:.75}
+.socials{display:flex;justify-content:center;gap:22px;margin:12px 0 6px;flex-wrap:wrap}
+.social{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted,#aaa);text-decoration:none;font-size:11px;-webkit-tap-highlight-color:transparent}
+.social .ic{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--panel2)}
+.social svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.social:hover,.social:active{color:var(--accent)}
+.social:hover .ic,.social:active .ic{border-color:var(--accent)}
+.handle{font-size:12px;opacity:.8;margin:2px 0 6px}
 #scaleSel{padding:6px 8px;border-radius:10px;font-size:12px;width:auto;min-width:0;max-width:140px}
 .layout{margin-bottom:30px}
 html{overflow-x:hidden;-webkit-text-size-adjust:100%}
@@ -62,6 +69,16 @@ body.mobile.playing .eq i{animation-name:eqm;will-change:transform}
 .mobile .bar,.mobile .panel,.mobile header,.mobile .cchip,.mobile .nchip,.mobile .dock{animation:none}
 .mobile .bar,.mobile .cell,.mobile .key,.mobile button,.mobile .toggle,.mobile .hero-box,.mobile .dots i,.mobile input,.mobile select,.mobile .swatch,.mobile .filebox,.mobile .ovwrap{transition:none}
 .mobile .cell.active::after{display:none}
+.icon-btn.on{border-color:var(--accent);color:var(--accent)}
+/* ===== حالت فوق‌سبک (پیش‌فرض روی گوشی) ===== */
+.lite *,.lite *::before,.lite *::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;transition:none!important}
+.lite *:not(i){animation:none!important}
+.lite .bg i{display:none}
+.lite .bg{background:radial-gradient(70% 45% at 85% 0%,var(--accent-soft),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(120,70,255,.14),transparent 70%)}
+.lite .bar,.lite .cell{background:var(--panel2)}
+.lite .cell.active{outline:2px solid var(--c,var(--accent));outline-offset:-2px}
+.lite .bar{content-visibility:auto;contain-intrinsic-size:auto var(--barH,80px)}
+.lite .timeline{contain:layout style paint;overscroll-behavior:contain}
 .mobile .cell.active{background:linear-gradient(90deg,transparent calc(var(--p,0%) - 2px),#fff calc(var(--p,0%) - 2px),#fff var(--p,0%),transparent var(--p,0%)),linear-gradient(90deg,var(--cs,var(--accent-soft)) var(--p,0%),var(--panel3) var(--p,0%))}
 
 /* پس‌زمینهٔ متحرک */
@@ -262,6 +279,7 @@ body.drag .filebox{border-color:var(--accent);box-shadow:0 0 20px var(--accent-s
    <option value="90">90%</option><option value="100">100%</option><option value="110">110%</option>
    <option value="125">125%</option><option value="150">150%</option>
   </select>
+  <button id="liteBtn" class="icon-btn" title="حالت سبک (بدون افکت، سریع‌تر)">⚡</button>
   <button id="modeBtn" class="icon-btn" title="تم روشن/تیره">🌙</button>
   <button id="reset">بازنشانی</button>
  </div>
@@ -390,6 +408,7 @@ body.drag .filebox{border-color:var(--accent);box-shadow:0 0 20px var(--accent-s
     <option value="4">هر ۴ ضرب</option>
    </select>
   </div>
+  <div class="field"><label for="syncMs">هم‌زمانی صدا با تصویر: <b id="syncVal">0</b> میلی‌ثانیه — اگر صدا (مترونوم) عقب است عدد را زیاد کن</label><input id="syncMs" type="range" min="-100" max="400" step="10" value="0"></div>
 
   <hr>
   <h2>همگام‌سازی با فایل صوتی</h2>
@@ -415,9 +434,22 @@ body.drag .filebox{border-color:var(--accent);box-shadow:0 0 20px var(--accent-s
 <!-- Copyright Section: پایین‌ترین بخش صفحه -->
 <footer class="copyright">
     <p dir="rtl">
-        تمامی حقوق مادی و معنوی این وبسایت متعلق به محمدپارسا رهنمامقدم می‌باشد
+        تمامی حقوق مادی و معنوی این برنامه متعلق به محمدپارسا رهنمامقدم می‌باشد
         و هر گونه کپی برداری پیگرد قانونی دارد.
     </p>
+
+    <div class="socials">
+        <a class="social" href="https://www.instagram.com/Itsparsaneo" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام">
+            <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3.5"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5l1.2-2.2h4.6l1.2 2.2"/></svg></span>اینستاگرام
+        </a>
+        <a class="social" href="https://t.me/Itsparsaneo" target="_blank" rel="noopener noreferrer" aria-label="تلگرام">
+            <span class="ic"><svg viewBox="0 0 24 24"><line x1="21" y1="3" x2="10.5" y2="13.5"/><polygon points="21 3 14.5 21 10.5 13.5 3 9.5 21 3"/></svg></span>تلگرام
+        </a>
+        <a class="social" href="https://www.youtube.com/@Itsparsaneo" target="_blank" rel="noopener noreferrer" aria-label="یوتیوب">
+            <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/></svg></span>یوتیوب
+        </a>
+    </div>
+    <p class="handle" dir="ltr">@Itsparsaneo</p>
 
     <p class="copyright-en" dir="ltr">
         © Design by Mohammad Parsa Rahnama Moghaddam
@@ -992,6 +1024,7 @@ function buildTimeline(){
   frag.appendChild(el);
  });
  tl.appendChild(frag);
+ {const c0=tl.querySelector(".cell");if(c0){const h=parseFloat(getComputedStyle(c0).height);if(h>0)document.documentElement.style.setProperty("--barH",(h+18+4+2)+"px");}}
  fitCols();
 }
 function fitCols(){
@@ -1192,7 +1225,7 @@ function setActive(i){
    S.activeBar=c.barIndex;S.activeBarEl=c.barEl;c.barEl.classList.add("cur");
    if($("follow").checked){
     const tl=$("timeline"),bar=c.barEl;
-    tl.scrollTo({top:Math.max(0,bar.offsetTop-tl.clientHeight/2+bar.offsetHeight/2),behavior:"smooth"});
+    tl.scrollTo({top:Math.max(0,bar.offsetTop-tl.clientHeight/2+bar.offsetHeight/2),behavior:document.body.classList.contains("lite")?"auto":"smooth"});
    }
   }
  }
@@ -1219,12 +1252,18 @@ function setOv(f){
  $("ovHead").style.transform="translate3d("+(f*w).toFixed(1)+"px,0,0)";
  $("ovPlayed").style.transform="scaleX("+f.toFixed(4)+")";
 }
+function soundLead(){
+ if(!S.ctx)return 0;
+ let auto=(S.ctx.outputLatency||0)+(S.ctx.baseLatency||0);
+ if(!(auto>.005))auto=.1;               // اگر مرورگر تأخیر خروجی را نگوید، حدود ۱۰۰ms فرض می‌شود
+ return clamp(auto+(S.syncMs||0)/1000,0,.6);
+}
 function audioLat(){
  if(!S.ctx||!S.playing||S.audioActive)return 0;
  return clamp((S.ctx.outputLatency||0)+(S.ctx.baseLatency||0),0,.4);
 }
 function update(){
- const t=clamp(position()-audioLat(),0,S.duration||0);
+ const t=clamp(position(),0,S.duration||0);
  const tt=timeText(t);if(tt!==S.tTxt){S.tTxt=tt;$("curTime").textContent=tt;}
  const sv=S.duration?Math.round(1000*t/S.duration):0;
  if(sv!==S.seekV){S.seekV=sv;const seek=$("seek");seek.value=sv;fillRange(seek);}
@@ -1252,8 +1291,20 @@ function update(){
   }else setDots(-1);
  }
 }
+// محافظ تطبیقی: اگر گوشی واقعاً فریم کم می‌دهد، به‌روزرسانی‌های صفحه را کمتر می‌کنیم تا اسکرول و صدا روان بماند
+let fEma=16.7,fLast=0,fSlow=0,fSkip=1,fCnt=0;
 function frame(){
  if(!S.playing)return;
+ if(isMobile){
+  const nt=performance.now();
+  if(fLast){
+   fEma=fEma*.9+(nt-fLast)*.1;
+   if(fEma>30)fSlow++;else fSlow=Math.max(0,fSlow-1);
+   if(fSlow>90&&fSkip<3){fSkip++;fSlow=0;}
+  }
+  fLast=nt;
+  if(++fCnt%fSkip!==0){S.raf=requestAnimationFrame(frame);return;}
+ }
  update();
  if(position()>=S.duration-.02){
   if($("loop").checked){seekTo(0,true);return;}
@@ -1384,9 +1435,9 @@ function resetPointers(pos){
  S.ci=lowerBound(S.playCells,"s",pos-.0005);
  S.bi=lowerBound(S.beats,"sec",pos-.0005);
 }
-function soundHeld(pos){
+function soundHeld(pos,lead){
  if(!S.ctx)return;
- const now=S.ctx.currentTime;
+ const now=S.ctx.currentTime+(lead||0);
  if($("sndMidi").checked){
   for(let i=0;i<S.ni;i++){
    const n=S.notes[i];
@@ -1400,19 +1451,19 @@ function soundHeld(pos){
 }
 function schedule(){
  if(!S.playing)return;
- const pos=position(),now=S.ctx.currentTime,lim=pos+.3;
+ const L=soundLead(),pos=position(),now=S.ctx.currentTime,lim=pos+.35+L;
  const doMidi=$("sndMidi").checked,doChord=$("sndChord").checked,doMetro=$("metro").checked;
  while(S.ni<S.notes.length&&S.notes[S.ni].s<lim){
   const n=S.notes[S.ni++];
-  if(doMidi)playNote(n.p,now+Math.max(0,n.s-pos),Math.max(.06,n.e-n.s),n.v/127);
+  if(doMidi)playNote(n.p,now+Math.max(0,n.s-pos-L),Math.max(.06,n.e-n.s),n.v/127);
  }
  while(S.ci<S.playCells.length&&S.playCells[S.ci].s<lim){
   const c=S.playCells[S.ci++];
-  if(doChord)playChord(c,now+Math.max(0,c.s-pos),c.e-c.s);
+  if(doChord)playChord(c,now+Math.max(0,c.s-pos-L),c.e-c.s);
  }
  while(S.bi<S.beats.length&&S.beats[S.bi].sec<lim){
   const b=S.beats[S.bi++];
-  if(doMetro){const div=parseInt($("metDiv").value)||1;if(b.pos%div===0)click(now+Math.max(0,b.sec-pos),b.accent);}
+  if(doMetro){const div=parseInt($("metDiv").value)||1;if(b.pos%div===0)click(now+Math.max(0,b.sec-pos-L),b.accent);}
  }
  if(S.audioURL&&!S.audioActive&&!S.audioStarting){
   const at=pos-audioOff();
@@ -1438,12 +1489,14 @@ async function play(){
    catch(e){status("پخش صوت ممکن نشد؛ با ساعت داخلی ادامه می‌دهیم.",true);}
   }
  }
- S.playing=true;S.playCtx0=S.ctx.currentTime;
+ const L0=S.audioActive?0:soundLead();
+ S.playing=true;S.playCtx0=S.ctx.currentTime+L0;   // پیش‌نواخت: صدا و تصویر هم‌زمان شروع می‌شوند
  resetPointers(S.offset);
- soundHeld(S.offset);
+ soundHeld(S.offset,L0);
  $("play").textContent="❚❚ مکث";document.body.classList.add("playing");
  clearInterval(S.timer);S.timer=setInterval(schedule,isMobile?40:25);
  schedule();
+ fLast=0;fEma=16.7;fSlow=0;
  cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(frame);
  try{if(navigator.wakeLock)S.wl=await navigator.wakeLock.request("screen");}catch(e){}
 }
@@ -1716,6 +1769,27 @@ window.addEventListener("resize",()=>{if(scalePref==="auto"||!desk)applyScale();
 buildKeys();
 drawOverview();
 applyScale();
+
+/* ====================== هم‌زمانی صدا و حالت سبک ====================== */
+S.syncMs=0;
+try{const v=Number(localStorage.getItem("mc_sync"));if(Number.isFinite(v))S.syncMs=clamp(v,-100,400);}catch(e){}
+$("syncMs").value=S.syncMs;$("syncVal").textContent=S.syncMs;
+$("syncMs").oninput=e=>{
+ S.syncMs=Number(e.target.value)||0;$("syncVal").textContent=S.syncMs;
+ try{localStorage.setItem("mc_sync",String(S.syncMs));}catch(err){}
+};
+let litePref=isMobile;
+try{const v=localStorage.getItem("mc_lite");if(v==="1")litePref=true;else if(v==="0")litePref=false;}catch(e){}
+function applyLite(){
+ document.body.classList.toggle("lite",litePref);
+ $("liteBtn").classList.toggle("on",litePref);
+}
+$("liteBtn").onclick=()=>{
+ litePref=!litePref;
+ try{localStorage.setItem("mc_lite",litePref?"1":"0");}catch(e){}
+ applyLite();
+};
+applyLite();
 </script>
 </body>
 </html>
